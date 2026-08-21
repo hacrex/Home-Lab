@@ -1,0 +1,25 @@
+# NFS Exports Configuration
+# Format: /path/to/share client(options)
+#
+# Common client patterns:
+#   *              — all clients (use with caution on public networks)
+#   192.168.1.0/24 — entire subnet
+#   192.168.1.50   — single host
+#
+# Common options:
+#   rw             — read-write access
+#   sync           — flush writes to disk before replying (safer)
+#   no_subtree_check — recommended for reliability
+#   no_root_squash — allow root access from client (use cautiously)
+
+# Shared storage for Nextcloud, Immich, and other services
+/mnt/data/shared   192.168.1.0/24(rw,sync,no_subtree_check,no_root_squash)
+
+# Immich photos library (read-write for immich-server)
+/mnt/data/photos   192.168.1.0/24(rw,sync,no_subtree_check,no_root_squash)
+
+# Nextcloud data (read-write for nextcloud)
+/mnt/data/nextcloud 192.168.1.0/24(rw,sync,no_subtree_check,no_root_squash)
+
+# Home Assistant backups (read-write for ha)
+/mnt/data/backups  192.168.1.0/24(rw,sync,no_subtree_check,no_root_squash)

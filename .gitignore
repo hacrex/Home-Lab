@@ -1,0 +1,29 @@
+# Secrets — never commit these
+.env
+*.env
+!.env.example
+
+# Local overrides
+docker-compose.override.yml
+
+# Service data directories (contains user data, databases, etc.)
+services/nextcloud/html/
+services/nextcloud/db/
+services/immich/photos/
+services/immich/db/
+services/immich/model-cache/
+services/homeassistant/config/
+platform/portainer/data/
+platform/caprover/data/
+platform/dokploy/data/
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log

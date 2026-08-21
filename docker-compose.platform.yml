@@ -1,0 +1,99 @@
+services:
+  # ──────────────────────────────────────────────
+  # Traefik — Reverse proxy + auto SSL
+  # ──────────────────────────────────────────────
+  traefik:
+    image: traefik:v3.1
+    container_name: traefik
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "8080:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./platform/traefik:/etc/traefik
+    labels:
+      - "traefik.enable=true"
+      # Dashboard
+      - "traefik.http.routers.traefik.rule=Host(`traefik.${DOMAIN}`)"
+      - "traefik.http.routers.traefik.service=api@internal"
+      - "traefik.http.routers.traefik.entrypoints=websecure"
+      - "traefik.http.routers.traefik.tls.certresolver=letsencrypt"
+      - "traefik.http.services.traefik.loadbalancer.server.port=8080"
+
+  # ──────────────────────────────────────────────
+  # Portainer — Container management UI
+  # ──────────────────────────────────────────────
+  portainer:
+    image: portainer/portainer-ce:latest
+    container_name: portainer
+    restart: always
+    ports:
+      - "9443:9443"
+      - "9000:9000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./platform/portainer/data:/data
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.portainer.rule=Host(`portainer.${DOMAIN}`)"
+      - "traefik.http.routers.portainer.entrypoints=websecure"
+      - "traefik.http.routers.portainer.tls.certresolver=letsencrypt"
+      - "traefik.http.services.portainer.loadbalancer.server.port=9000"
+
+  # ──────────────────────────────────────────────
+  # CapRover — Self-hosted PaaS (Heroku alternative)
+  # ──────────────────────────────────────────────
+  caprover:
+    image: caprover/caprover:latest
+    container_name: caprover
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      ACCEPTED_TERMS: "true"
+      DEFAULT_PASSWORD: ${CAPROVER_PASSWORD}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./platform/caprover/data:/captain
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.caprover.rule=Host(`caprover.${DOMAIN}`)"
+      - "traefik.http.routers.caprover.entrypoints=websecure"
+      - "traefik.http.routers.caprover.tls.certresolver=letsencrypt"
+      - "traefik.http.services.caprover.loadbalancer.server.port=3000"
+
+  # ──────────────────────────────────────────────
+  # Dokploy — Self-hosted PaaS (Vercel alternative)
+  # ──────────────────────────────────────────────
+  dokploy:
+    image: dokploy/dokploy:latest
+    container_name: dokploy
+    restart: always
+    ports:
+      - "3001:3000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./platform/dokploy/data:/data
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.dokploy.rule=Host(`dokploy.${DOMAIN}`)"
+      - "traefik.http.routers.dokploy.entrypoints=websecure"
+      - "traefik.http.routers.dokploy.tls.certresolver=letsencrypt"
+      - "traefik.http.services.dokploy.loadbalancer.server.port=3000"
+
+  # ──────────────────────────────────────────────
+  # Watchtower — Auto-update Docker images
+  # ──────────────────────────────────────────────
+  watchtower:
+    image: containrrr/watchtower
+    container_name: watchtower
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      - WATCHTOWER_SCHEDULE=0 0 4 * * *
+      - WATCHTOWER_CLEANUP=true
+      - WATCHTOWER_LABEL_ENABLE=true
+    command: --label-enable
